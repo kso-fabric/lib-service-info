@@ -1,13 +1,18 @@
-package cz.kso.fabric;
+package cz.kso.fabric.serviceinfo;
 
 import org.apache.maven.plugin.AbstractMojo;
+import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.concurrent.TimeUnit;
 
@@ -18,15 +23,36 @@ public class GenerateRevisionMojo extends AbstractMojo {
     private MavenProject project;
 
     @Override
-    public void execute() {
-        getLog().info("Name: " + project.getName());
-        getLog().info("Version: " + project.getVersion());
-        getLog().info("Artifact ID: " + project.getArtifactId());
-        getLog().info("Group ID: " + project.getGroupId());
-        getLog().info("Output directory: " + project.getBuild().getOutputDirectory());
-        getLog().info("API version: " + project.getProperties().getProperty("api.version"));
-        getLog().info("Build time: " + Instant.now());
-        getLog().info("Commit: " + getGitCommit());
+    public void execute() throws MojoExecutionException {
+        var revision = new Revision(
+                project.getName(),
+                project.getVersion(),
+                project.getProperties().getProperty("api.version"),
+                Instant.now().toString(),
+                getGitCommit()
+        );
+
+        var outputDirectory = Path.of(
+                project.getBuild().getOutputDirectory()
+        );
+
+        var revisionFile = outputDirectory.resolve(".revision");
+
+        try {
+            Files.createDirectories(outputDirectory);
+
+            var mapper = new ObjectMapper();
+
+            mapper.writerWithDefaultPrettyPrinter()
+                    .writeValue(revisionFile.toFile(), revision);
+
+            getLog().info("Revision generated: " + revisionFile);
+
+        } catch (IOException | JacksonException e) {
+            throw new MojoExecutionException(
+                    "Unable to generate revision file", e
+            );
+        }
     }
 
     private String getGitCommit() {

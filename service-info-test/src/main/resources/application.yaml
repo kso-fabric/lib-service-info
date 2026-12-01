@@ -1,3 +1,7 @@
 spring:
   application:
     name: service-info-test
+
+server:
+  servlet:
+    context-path: /test-api/v1
