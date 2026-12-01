@@ -33,6 +33,17 @@
             <version>3.16.0</version>
             <scope>provided</scope>
         </dependency>
+
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>cz.kso.fabric</groupId>
+            <artifactId>service-info-core</artifactId>
+            <version>${revision}</version>
+        </dependency>
     </dependencies>
 
     <build>
