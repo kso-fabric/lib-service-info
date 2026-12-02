@@ -12,4 +12,4 @@ permissions:
 
 jobs:
   release:
-    uses: kso-fabric/ci/.github/workflows/maven-release.yml@v1
+    uses: kso-fabric/ci/.github/workflows/maven-release.yml@v1.1.0
